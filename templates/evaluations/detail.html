@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Évaluation — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-clipboard-check text-primary me-2"></i>{{ evaluation.titre }}</h1>
+    <a href="{% url 'liste_evaluations' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+<div class="row g-4">
+    <div class="col-12 col-md-4">
+        <div class="card text-center" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-body p-4">
+                <div style="font-size:3rem">{{ evaluation.matiere.icone }}</div>
+                <h5 class="fw-bold">{{ evaluation.matiere.nom }}</h5>
+                {% if evaluation.note %}
+                <div class="display-4 fw-bold text-primary mb-1">{{ evaluation.note }}</div>
+                <div class="text-muted">/20</div>
+                {% endif %}
+                {% if evaluation.appreciation %}
+                <span class="badge bg-success mt-2">{{ evaluation.get_appreciation_display }}</span>
+                {% endif %}
+                <hr>
+                <div class="text-start small">
+                    <div class="mb-1"><strong>Élève :</strong> {{ evaluation.eleve.get_full_name }}</div>
+                    <div class="mb-1"><strong>Professeur :</strong> {{ evaluation.professeur.utilisateur.get_full_name }}</div>
+                    <div class="mb-1"><strong>Date :</strong> {{ evaluation.date_evaluation|date:"d/m/Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-8">
+        {% if evaluation.commentaire %}
+        <div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+            <div class="card-body"><h6 class="fw-bold text-primary"><i class="bi bi-chat-quote me-2"></i>Commentaire</h6><p class="mb-0">{{ evaluation.commentaire }}</p></div>
+        </div>
+        {% endif %}
+        {% if evaluation.points_forts %}
+        <div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+            <div class="card-body"><h6 class="fw-bold text-success"><i class="bi bi-check-circle me-2"></i>Points forts</h6><p class="mb-0">{{ evaluation.points_forts }}</p></div>
+        </div>
+        {% endif %}
+        {% if evaluation.points_ameliorer %}
+        <div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+            <div class="card-body"><h6 class="fw-bold text-warning"><i class="bi bi-arrow-up-circle me-2"></i>Points à améliorer</h6><p class="mb-0">{{ evaluation.points_ameliorer }}</p></div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

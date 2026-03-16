@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Détail Réservation — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-calendar-event text-primary me-2"></i>Détail de la Réservation</h1>
+    <a href="{% url 'mes_reservations' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+<div class="row g-4">
+    <!-- Info réservation -->
+    <div class="col-12 col-md-5">
+        <div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-info-circle text-primary me-2"></i>Informations</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2"><strong>Élève :</strong> {{ reservation.eleve.get_full_name }}</div>
+                <div class="mb-2"><strong>Professeur :</strong> {{ reservation.creneau.professeur.utilisateur.get_full_name }}</div>
+                {% if reservation.cours %}
+                <div class="mb-2"><strong>Cours :</strong> {{ reservation.cours.titre }}</div>
+                <div class="mb-2"><strong>Matière :</strong> {{ reservation.cours.matiere.icone }} {{ reservation.cours.matiere.nom }}</div>
+                {% endif %}
+                <div class="mb-2"><strong>Date :</strong> {{ reservation.date_seance|date:"l j F Y" }}</div>
+                <div class="mb-2"><strong>Horaire :</strong> {{ reservation.heure_debut|time:"H:i" }} – {{ reservation.heure_fin|time:"H:i" }}</div>
+                <div class="mb-2"><strong>Statut :</strong> <span class="badge badge-{{ reservation.statut }}">{{ reservation.get_statut_display }}</span></div>
+                {% if reservation.notes_eleve %}
+                <div class="mb-2"><strong>Notes élève :</strong><br><span class="text-muted small">{{ reservation.notes_eleve }}</span></div>
+                {% endif %}
+                {% if reservation.notes_professeur %}
+                <div class="mb-2"><strong>Notes prof :</strong><br><span class="text-muted small">{{ reservation.notes_professeur }}</span></div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if user.is_eleve and reservation.statut == 'en_attente' %}
+        <a href="{% url 'annuler_reservation' reservation.pk %}" class="btn btn-outline-danger w-100">
+            <i class="bi bi-x-circle me-2"></i>Annuler la réservation
+        </a>
+        {% endif %}
+
+        {% if seance %}
+        <div class="card mt-3" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clipboard-check text-success me-2"></i>Compte Rendu Séance</h6>
+            </div>
+            <div class="card-body">
+                {% if seance.compte_rendu %}<p class="small"><strong>Compte rendu :</strong> {{ seance.compte_rendu }}</p>{% endif %}
+                {% if seance.travail_effectue %}<p class="small"><strong>Travail :</strong> {{ seance.travail_effectue }}</p>{% endif %}
+                {% if seance.devoirs %}<p class="small"><strong>Devoirs :</strong> {{ seance.devoirs }}</p>{% endif %}
+                {% if seance.progression %}
+                <div class="mt-2">
+                    <div class="d-flex justify-content-between small mb-1"><span>Progression</span><span>{{ seance.progression }}%</span></div>
+                    <div class="progress" style="height:8px"><div class="progress-bar bg-success" style="width:{{ seance.progression }}%"></div></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Formulaires professeur -->
+    {% if statut_form %}
+    <div class="col-12 col-md-7">
+        <div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-toggle-on text-warning me-2"></i>Gérer le statut</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">{% csrf_token %}
+                    <input type="hidden" name="action" value="statut">
+                    {% for field in statut_form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-check me-2"></i>Mettre à jour le statut</button>
+                </form>
+            </div>
+        </div>
+
+        {% if seance_form %}
+        <div class="card" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-journal-check text-success me-2"></i>Rapport de séance</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">{% csrf_token %}
+                    <input type="hidden" name="action" value="seance">
+                    {% for field in seance_form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ field.label }}</label>
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                        <div class="form-check">{{ field }}<label class="form-check-label ms-2">{{ field.label }}</label></div>
+                        {% else %}{{ field }}{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-2"></i>Enregistrer le rapport</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

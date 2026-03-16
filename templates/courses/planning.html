@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Planning — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-calendar3 text-primary me-2"></i>Planning des Cours</h1>
+    <div class="d-flex gap-2">
+        <a href="{% url 'mes_reservations' %}" class="btn btn-outline-primary"><i class="bi bi-list me-1"></i>Vue liste</a>
+        {% if user.is_professeur %}<a href="{% url 'creer_creneau' %}" class="btn btn-primary"><i class="bi bi-plus me-1"></i>Ajouter créneau</a>{% endif %}
+    </div>
+</div>
+
+<!-- Légende -->
+<div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
+    <div class="card-body py-2">
+        <div class="d-flex gap-3 flex-wrap align-items-center small">
+            <span><span class="badge" style="background:#ffc107">&nbsp;</span> En attente</span>
+            <span><span class="badge" style="background:#198754">&nbsp;</span> Confirmé</span>
+            <span><span class="badge" style="background:#dc3545">&nbsp;</span> Annulé</span>
+            <span><span class="badge" style="background:#6c757d">&nbsp;</span> Terminé</span>
+        </div>
+    </div>
+</div>
+
+<!-- Calendrier -->
+<div id="calendar"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    const events = {{ events_json|safe }};
+    
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        locale: 'fr',
+        initialView: window.innerWidth < 768 ? 'listWeek' : 'timeGridWeek',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+        },
+        buttonText: {
+            today: "Aujourd'hui",
+            month: 'Mois',
+            week: 'Semaine',
+            day: 'Jour',
+            list: 'Liste',
+        },
+        events: events,
+        slotMinTime: '07:00:00',
+        slotMaxTime: '22:00:00',
+        allDaySlot: false,
+        height: 'auto',
+        aspectRatio: 1.8,
+        eventClick: function(info) {
+            if(info.event.url) {
+                info.jsEvent.preventDefault();
+                window.location.href = info.event.url;
+            }
+        },
+        eventTimeFormat: {hour: '2-digit', minute: '2-digit', hour12: false},
+    });
+    
+    calendar.render();
+});
+</script>
+{% endblock %}

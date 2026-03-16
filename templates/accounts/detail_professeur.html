@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ profil.utilisateur.get_full_name }} — EduPrivé{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <!-- Profil -->
+    <div class="col-12 col-md-4">
+        <div class="card" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-body text-center p-4">
+                {% if profil.utilisateur.photo %}
+                <img src="{{ profil.utilisateur.photo.url }}" class="professor-avatar mb-3" style="width:100px;height:100px">
+                {% else %}
+                <div class="professor-avatar-placeholder mx-auto mb-3" style="width:100px;height:100px;font-size:2.5rem">
+                    {{ profil.utilisateur.first_name|first|upper }}{{ profil.utilisateur.last_name|first|upper }}
+                </div>
+                {% endif %}
+                <h4 class="fw-bold mb-1">{{ profil.utilisateur.get_full_name }}</h4>
+                <div class="stars mb-2">
+                    {% for i in "12345" %}
+                    <i class="bi bi-star{% if forloop.counter <= profil.note_moyenne|floatformat:0|add:0 %}-fill{% endif %} fs-5"></i>
+                    {% endfor %}
+                    <span class="text-muted">({{ profil.nb_evaluations }} avis)</span>
+                </div>
+                <div class="h4 text-success fw-bold">{{ profil.tarif_horaire }} €<small class="text-muted fs-6">/heure</small></div>
+                <hr>
+                <div class="text-start">
+                    <div class="mb-2"><i class="bi bi-award text-primary me-2"></i><strong>{{ profil.experience_annees }} ans</strong> d'expérience</div>
+                    <div class="mb-2"><i class="bi bi-mortarboard text-primary me-2"></i>{{ profil.get_niveaux_display }}</div>
+                    {% if profil.diplome %}<div class="mb-2"><i class="bi bi-patch-check text-primary me-2"></i>{{ profil.diplome }}</div>{% endif %}
+                    {% if profil.utilisateur.telephone %}<div class="mb-2"><i class="bi bi-telephone text-primary me-2"></i>{{ profil.utilisateur.telephone }}</div>{% endif %}
+                </div>
+                <hr>
+                <div class="mb-3">
+                    {% for m in profil.matieres.all %}
+                    <span class="badge mb-1" style="background-color:{{ m.couleur }}">{{ m.icone }} {{ m.nom }}</span>
+                    {% endfor %}
+                </div>
+                {% if user.is_eleve %}
+                <a href="{% url 'noter_professeur' profil.pk %}" class="btn btn-outline-warning btn-sm w-100 mb-2">
+                    <i class="bi bi-star me-1"></i>Laisser un avis
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% if profil.utilisateur.bio %}
+        <div class="card mt-3" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+            <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-info-circle text-primary me-2"></i>À propos</h6>
+                <p class="text-muted small mb-0">{{ profil.utilisateur.bio }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Créneaux et avis -->
+    <div class="col-12 col-md-8">
+        <!-- Créneaux disponibles -->
+        <div class="card mb-4" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-calendar-week text-primary me-2"></i>Créneaux disponibles</h5>
+            </div>
+            <div class="card-body">
+                {% regroup creneaux by get_jour_display as jours_creneaux %}
+                {% for jour in jours_creneaux %}
+                <div class="mb-3">
+                    <h6 class="text-primary fw-bold">{{ jour.grouper }}</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for c in jour.list %}
+                        <div class="border rounded p-2 text-center" style="min-width:120px">
+                            <div class="fw-semibold">{{ c.heure_debut|time:"H:i" }} – {{ c.heure_fin|time:"H:i" }}</div>
+                            {% if user.is_eleve %}
+                            <a href="{% url 'reserver_creneau' c.pk %}" class="btn btn-sm btn-success mt-1 w-100">
+                                <i class="bi bi-calendar-plus me-1"></i>Réserver
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">Aucun créneau disponible pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Avis -->
+        <div class="card" style="border-radius:1rem;border:none;box-shadow:0 2px 15px rgba(0,0,0,0.08)">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-chat-quote text-warning me-2"></i>Avis des élèves</h5>
+            </div>
+            <div class="card-body">
+                {% for e in evaluations %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="fw-semibold">{{ e.eleve.get_full_name }}</div>
+                        <div class="text-muted small">{{ e.date_evaluation|date:"d/m/Y" }}</div>
+                    </div>
+                    <div class="stars small">{% for i in "12345" %}<i class="bi bi-star-fill"></i>{% endfor %}</div>
+                    {% if e.commentaire %}<p class="text-muted small mt-1 mb-0">{{ e.commentaire }}</p>{% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">Aucun avis pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

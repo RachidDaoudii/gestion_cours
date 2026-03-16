@@ -1,0 +1,279 @@
+/* ==========================================
+   EduPrivé — Styles principaux
+   ========================================== */
+
+:root {
+    --primary: #0d6efd;
+    --sidebar-width: 0px;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+/* ==========================================
+   Auth pages
+   ========================================== */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 50%, #084298 100%);
+}
+
+.auth-card {
+    border-radius: 1rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+
+.auth-brand {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+}
+
+/* ==========================================
+   Dashboard Cards
+   ========================================== */
+.stat-card {
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* ==========================================
+   Professor cards
+   ========================================== */
+.professor-card {
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    transition: all 0.3s;
+}
+
+.professor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.15);
+}
+
+.professor-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e9ecef;
+}
+
+.professor-avatar-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0d6efd, #0a58ca);
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================
+   Star rating
+   ========================================== */
+.stars {
+    color: #ffc107;
+    font-size: 1rem;
+}
+
+.stars-empty {
+    color: #dee2e6;
+}
+
+/* ==========================================
+   Status badges
+   ========================================== */
+.badge-en_attente { background-color: #ffc107; color: #000; }
+.badge-confirme { background-color: #198754; }
+.badge-annule { background-color: #dc3545; }
+.badge-termine { background-color: #6c757d; }
+
+/* ==========================================
+   Table styling
+   ========================================== */
+.table-card {
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border: none;
+}
+
+.table-card .table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    border-bottom: 2px solid #dee2e6;
+}
+
+/* ==========================================
+   Form styling
+   ========================================== */
+.form-card {
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* ==========================================
+   Calendar
+   ========================================== */
+#calendar {
+    background: white;
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+}
+
+.fc-event {
+    border-radius: 5px !important;
+    padding: 2px 5px !important;
+    font-size: 0.8rem !important;
+}
+
+/* ==========================================
+   Notification badge
+   ========================================== */
+.notif-item:hover {
+    background-color: #f0f4ff;
+}
+
+/* ==========================================
+   Page header
+   ========================================== */
+.page-header {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.page-header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #212529;
+    margin: 0;
+}
+
+/* ==========================================
+   Timeline séances
+   ========================================== */
+.timeline-item {
+    border-left: 3px solid #0d6efd;
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.timeline-item::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: #0d6efd;
+    border-radius: 50%;
+    position: absolute;
+    left: -7.5px;
+    top: 5px;
+}
+
+/* ==========================================
+   Progression bar
+   ========================================== */
+.progress-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+/* ==========================================
+   Responsive
+   ========================================== */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 1rem 0.75rem;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .stat-card .card-body {
+        padding: 1rem;
+    }
+    
+    .professor-card {
+        margin-bottom: 1rem;
+    }
+    
+    .table-responsive {
+        border-radius: 1rem;
+    }
+}
+
+/* ==========================================
+   Animations
+   ========================================== */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeup {
+    animation: fadeInUp 0.4s ease forwards;
+}
+
+/* Footer */
+.footer-app {
+    margin-top: auto;
+}

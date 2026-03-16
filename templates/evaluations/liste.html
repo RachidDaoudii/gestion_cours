@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Évaluations — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-clipboard-data text-primary me-2"></i>Évaluations</h1>
+    {% if user.is_professeur %}
+    <a href="{% url 'creer_evaluation' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Nouvelle Évaluation</a>
+    {% endif %}
+</div>
+<div class="row g-3">
+{% for e in evaluations %}
+<div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge" style="background-color:{{ e.matiere.couleur }}">{{ e.matiere.icone }} {{ e.matiere.nom }}</span>
+                {% if e.note %}<span class="badge bg-primary fs-6">{{ e.note }}/20</span>{% endif %}
+            </div>
+            <h6 class="fw-bold mb-1">{{ e.titre }}</h6>
+            {% if user.is_professeur %}<p class="text-muted small mb-1">Élève : {{ e.eleve.get_full_name }}</p>{% endif %}
+            {% if user.is_eleve %}<p class="text-muted small mb-1">Prof : {{ e.professeur.utilisateur.get_full_name }}</p>{% endif %}
+            {% if e.appreciation %}<span class="badge bg-light text-dark border mb-2">{{ e.get_appreciation_display }}</span>{% endif %}
+            {% if e.commentaire %}<p class="text-muted small">{{ e.commentaire|truncatechars:80 }}</p>{% endif %}
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted">{{ e.date_evaluation|date:"d/m/Y" }}</small>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detail_evaluation' e.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    {% if user.is_professeur and e.professeur.utilisateur == user %}
+                    <a href="{% url 'modifier_evaluation' e.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'supprimer_evaluation' e.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="col-12 text-center text-muted py-5">
+    <i class="bi bi-clipboard-x display-4 d-block mb-3"></i>
+    <p>Aucune évaluation.</p>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

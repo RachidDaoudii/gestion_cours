@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — EduPrivé{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">
+            <i class="bi bi-speedometer2 text-primary me-2"></i>
+            Bonjour, {{ user.get_full_name|default:user.username }} !
+        </h1>
+        <p class="text-muted mb-0">{{ user.get_role_display }} — {% now "l j F Y" %}</p>
+    </div>
+    {% if user.is_professeur %}
+    <a href="{% url 'creer_creneau' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Ajouter un créneau
+    </a>
+    {% elif user.is_eleve %}
+    <a href="{% url 'liste_professeurs' %}" class="btn btn-primary">
+        <i class="bi bi-search me-1"></i>Trouver un professeur
+    </a>
+    {% elif user.is_admin or user.is_staff %}
+    <a href="{% url 'admin_utilisateurs' %}" class="btn btn-primary">
+        <i class="bi bi-people me-1"></i>Gérer les utilisateurs
+    </a>
+    {% endif %}
+</div>
+
+<!-- ADMIN DASHBOARD -->
+{% if user.is_admin or user.is_staff %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary bg-opacity-10">
+                    <i class="bi bi-person-video3 text-primary"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-primary">{{ total_professeurs }}</div>
+                    <div class="text-muted small">Professeurs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success bg-opacity-10">
+                    <i class="bi bi-mortarboard text-success"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-success">{{ total_eleves }}</div>
+                    <div class="text-muted small">Élèves</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning bg-opacity-10">
+                    <i class="bi bi-journal-text text-warning"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-warning">{{ total_cours }}</div>
+                    <div class="text-muted small">Cours</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info bg-opacity-10">
+                    <i class="bi bi-calendar-check text-info"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-info">{{ total_reservations }}</div>
+                    <div class="text-muted small">Réservations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-md-7">
+        <div class="card table-card">
+            <div class="card-header bg-white border-0 pt-3 pb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Réservations récentes</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Élève</th><th>Date</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    {% for r in reservations_recentes %}
+                    <tr>
+                        <td>{{ r.eleve.get_full_name }}</td>
+                        <td>{{ r.date_seance }}</td>
+                        <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="3" class="text-center text-muted">Aucune réservation</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-5">
+        <div class="card table-card">
+            <div class="card-header bg-white border-0 pt-3 pb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-person-video3 me-2 text-success"></i>Nouveaux professeurs</h6>
+            </div>
+            <ul class="list-group list-group-flush">
+            {% for p in professeurs_recents %}
+            <li class="list-group-item d-flex align-items-center gap-2">
+                <div class="professor-avatar-placeholder" style="width:36px;height:36px;font-size:1rem;">
+                    {{ p.first_name|first|upper }}{{ p.last_name|first|upper }}
+                </div>
+                <div>
+                    <div class="fw-semibold small">{{ p.get_full_name }}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">{{ p.date_joined|date:"d/m/Y" }}</div>
+                </div>
+            </li>
+            {% empty %}<li class="list-group-item text-muted text-center">Aucun professeur</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- PROFESSOR DASHBOARD -->
+{% elif user.is_professeur %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary bg-opacity-10">
+                    <i class="bi bi-clock text-primary"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-primary">{{ mes_creneaux }}</div>
+                    <div class="text-muted small">Créneaux</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success bg-opacity-10">
+                    <i class="bi bi-calendar-check text-success"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-success">{{ nb_reservations }}</div>
+                    <div class="text-muted small">Réservations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning bg-opacity-10">
+                    <i class="bi bi-mortarboard text-warning"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-warning">{{ nb_eleves }}</div>
+                    <div class="text-muted small">Élèves</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info bg-opacity-10">
+                    <i class="bi bi-star text-info"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-info">{{ profil.note_moyenne|floatformat:1 }}</div>
+                    <div class="text-muted small">Note /5</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-md-8">
+        <div class="card table-card">
+            <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-calendar-event me-2 text-primary"></i>Réservations récentes</h6>
+                <a href="{% url 'mes_reservations' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Élève</th><th>Date</th><th>Heure</th><th>Statut</th><th></th></tr></thead>
+                    <tbody>
+                    {% for r in mes_reservations %}
+                    <tr>
+                        <td>{{ r.eleve.get_full_name }}</td>
+                        <td>{{ r.date_seance|date:"d/m/Y" }}</td>
+                        <td>{{ r.heure_debut|time:"H:i" }}</td>
+                        <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                        <td><a href="{% url 'detail_reservation' r.pk %}" class="btn btn-xs btn-outline-secondary btn-sm">Voir</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Aucune réservation</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-alarm me-2 text-warning"></i>Prochaines séances</h6>
+            </div>
+            <div class="card-body p-0">
+                {% for r in prochaines_seances %}
+                <div class="timeline-item px-3 py-2 ms-3">
+                    <div class="fw-semibold small">{{ r.eleve.get_full_name }}</div>
+                    <div class="text-muted small">{{ r.date_seance|date:"d/m" }} à {{ r.heure_debut|time:"H:i" }}</div>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-4 small">Aucune séance prévue</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+{% elif user.is_eleve %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary bg-opacity-10">
+                    <i class="bi bi-calendar-check text-primary"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-primary">{{ nb_reservations }}</div>
+                    <div class="text-muted small">Réservations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success bg-opacity-10">
+                    <i class="bi bi-clipboard-check text-success"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-success">{{ mes_evaluations|length }}</div>
+                    <div class="text-muted small">Évaluations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning bg-opacity-10">
+                    <i class="bi bi-alarm text-warning"></i>
+                </div>
+                <div>
+                    <div class="h3 fw-bold mb-0 text-warning">{{ prochaines_seances|length }}</div>
+                    <div class="text-muted small">Prochaines séances</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-md-8">
+        <div class="card table-card">
+            <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-calendar me-2 text-primary"></i>Mes Réservations</h6>
+                <a href="{% url 'mes_reservations' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Professeur</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+                    <tbody>
+                    {% for r in mes_reservations %}
+                    <tr>
+                        <td>{{ r.creneau.professeur.utilisateur.get_full_name }}</td>
+                        <td>{{ r.date_seance|date:"d/m/Y" }}</td>
+                        <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                        <td><a href="{% url 'detail_reservation' r.pk %}" class="btn btn-sm btn-outline-secondary">Voir</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">Aucune réservation</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card">
+            <div class="card-header bg-white border-0 pt-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-star me-2 text-warning"></i>Dernières évaluations</h6>
+            </div>
+            <div class="list-group list-group-flush">
+            {% for e in mes_evaluations %}
+            <a href="{% url 'detail_evaluation' e.pk %}" class="list-group-item list-group-item-action">
+                <div class="fw-semibold small">{{ e.matiere.icone }} {{ e.titre }}</div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">{{ e.date_evaluation|date:"d/m/Y" }}</span>
+                    {% if e.note %}<span class="badge bg-primary">{{ e.note }}/20</span>{% endif %}
+                </div>
+            </a>
+            {% empty %}<div class="list-group-item text-muted text-center">Aucune évaluation</div>
+            {% endfor %}
+            </div>
+        </div>
+        <div class="mt-3">
+            <a href="{% url 'liste_professeurs' %}" class="btn btn-primary w-100">
+                <i class="bi bi-search me-2"></i>Trouver un professeur
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

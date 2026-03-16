@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-bell text-primary me-2"></i>Notifications</h1>
+    <a href="{% url 'marquer_toutes_lues' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-check-all me-1"></i>Tout marquer comme lu
+    </a>
+</div>
+<div class="card" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+{% for notif in notifications %}
+<div class="d-flex align-items-start gap-3 p-3 border-bottom {% if not notif.lue %}bg-primary bg-opacity-5{% endif %}">
+    <div class="flex-shrink-0 mt-1" style="font-size:1.5rem">
+        {% if notif.type_notif == 'reservation' %}<i class="bi bi-calendar-plus text-success"></i>
+        {% elif notif.type_notif == 'annulation' %}<i class="bi bi-x-circle text-danger"></i>
+        {% elif notif.type_notif == 'evaluation' %}<i class="bi bi-star text-warning"></i>
+        {% elif notif.type_notif == 'rappel' %}<i class="bi bi-alarm text-info"></i>
+        {% else %}<i class="bi bi-info-circle text-primary"></i>{% endif %}
+    </div>
+    <div class="flex-grow-1">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="fw-semibold {% if not notif.lue %}text-primary{% endif %}">{{ notif.titre }}</div>
+            <small class="text-muted ms-3 text-nowrap">{{ notif.date_creation|timesince }} ago</small>
+        </div>
+        <p class="text-muted small mb-1">{{ notif.message }}</p>
+        <div class="d-flex gap-2 mt-1">
+            {% if notif.lien %}<a href="{{ notif.lien }}" class="btn btn-sm btn-outline-primary btn-xs">Voir</a>{% endif %}
+            <form method="post" action="{% url 'supprimer_notification' notif.pk %}" class="d-inline">{% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary btn-xs"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </div>
+    {% if not notif.lue %}<div class="flex-shrink-0"><span class="badge bg-primary rounded-pill">&nbsp;</span></div>{% endif %}
+</div>
+{% empty %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-bell-slash display-4 d-block mb-3"></i>
+    <p>Aucune notification</p>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

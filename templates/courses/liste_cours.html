@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Cours — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-journal-text text-primary me-2"></i>
+        {% if user.is_professeur %}Mes Cours{% else %}Catalogue des Cours{% endif %}
+    </h1>
+    {% if user.is_professeur %}
+    <a href="{% url 'creer_cours' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Nouveau Cours</a>
+    {% endif %}
+</div>
+<div class="row g-3">
+{% for c in cours %}
+<div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+        <div class="card-header border-0 pt-3 pb-2" style="background:linear-gradient(135deg,{{ c.matiere.couleur }}20,{{ c.matiere.couleur }}10)">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="badge" style="background-color:{{ c.matiere.couleur }}">{{ c.matiere.icone }} {{ c.matiere.nom }}</span>
+                <span class="badge bg-secondary small">{{ c.get_type_cours_display }}</span>
+            </div>
+            <h6 class="fw-bold mt-2 mb-0">{{ c.titre }}</h6>
+        </div>
+        <div class="card-body">
+            {% if c.description %}<p class="text-muted small">{{ c.description|truncatechars:100 }}</p>{% endif %}
+            <div class="row text-center border-top pt-2 mt-2">
+                <div class="col-4"><div class="fw-bold text-success">{{ c.tarif }} €</div><div class="text-muted" style="font-size:0.7rem">/ heure</div></div>
+                <div class="col-4"><div class="fw-bold">{{ c.duree_minutes }}'</div><div class="text-muted" style="font-size:0.7rem">durée</div></div>
+                <div class="col-4"><div class="fw-bold text-primary">{{ c.niveau_cible|default:"Tous" }}</div><div class="text-muted" style="font-size:0.7rem">niveau</div></div>
+            </div>
+        </div>
+        {% if user.is_professeur and c.professeur.utilisateur == user %}
+        <div class="card-footer bg-transparent border-0 pb-3">
+            <div class="d-flex gap-2">
+                <a href="{% url 'modifier_cours' c.pk %}" class="btn btn-sm btn-outline-primary flex-fill"><i class="bi bi-pencil me-1"></i>Modifier</a>
+                <a href="{% url 'supprimer_cours' c.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="col-12 text-center text-muted py-5">
+    <i class="bi bi-journal-x display-4 d-block mb-3"></i>
+    <p>Aucun cours disponible.</p>
+    {% if user.is_professeur %}<a href="{% url 'creer_cours' %}" class="btn btn-primary">Créer mon premier cours</a>{% endif %}
+</div>
+{% endfor %}
+</div>
+{% endblock %}

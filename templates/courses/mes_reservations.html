@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Réservations — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-calendar-check text-primary me-2"></i>
+        {% if user.is_eleve %}Mes Réservations{% else %}Réservations reçues{% endif %}
+    </h1>
+    <a href="{% url 'planning' %}" class="btn btn-outline-primary"><i class="bi bi-calendar3 me-1"></i>Vue calendrier</a>
+</div>
+<!-- Filtres statut -->
+<div class="card mb-3" style="border-radius:1rem;border:none;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
+    <div class="card-body py-2">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="?" class="btn btn-sm {% if not statut_filtre %}btn-primary{% else %}btn-outline-secondary{% endif %}">Toutes</a>
+            <a href="?statut=en_attente" class="btn btn-sm {% if statut_filtre == 'en_attente' %}btn-warning{% else %}btn-outline-warning{% endif %}">En attente</a>
+            <a href="?statut=confirme" class="btn btn-sm {% if statut_filtre == 'confirme' %}btn-success{% else %}btn-outline-success{% endif %}">Confirmées</a>
+            <a href="?statut=annule" class="btn btn-sm {% if statut_filtre == 'annule' %}btn-danger{% else %}btn-outline-danger{% endif %}">Annulées</a>
+            <a href="?statut=termine" class="btn btn-sm {% if statut_filtre == 'termine' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Terminées</a>
+        </div>
+    </div>
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    {% if user.is_professeur or user.is_admin or user.is_staff %}<th>Élève</th>{% endif %}
+                    {% if user.is_eleve or user.is_admin or user.is_staff %}<th>Professeur</th>{% endif %}
+                    <th>Date</th><th>Heure</th><th>Statut</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in reservations %}
+            <tr>
+                {% if user.is_professeur or user.is_admin or user.is_staff %}
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="professor-avatar-placeholder" style="width:32px;height:32px;font-size:0.8rem">
+                            {{ r.eleve.first_name|first|upper }}{{ r.eleve.last_name|first|upper }}
+                        </div>
+                        {{ r.eleve.get_full_name }}
+                    </div>
+                </td>
+                {% endif %}
+                {% if user.is_eleve or user.is_admin or user.is_staff %}
+                <td>{{ r.creneau.professeur.utilisateur.get_full_name }}</td>
+                {% endif %}
+                <td class="fw-semibold">{{ r.date_seance|date:"d/m/Y" }}</td>
+                <td>{{ r.heure_debut|time:"H:i" }} – {{ r.heure_fin|time:"H:i" }}</td>
+                <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'detail_reservation' r.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>Détails
+                        </a>
+                        {% if r.statut == 'en_attente' and r.eleve == user %}
+                        <a href="{% url 'annuler_reservation' r.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i>Annuler
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-5">
+                <i class="bi bi-calendar-x display-6 d-block mb-2"></i>Aucune réservation
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

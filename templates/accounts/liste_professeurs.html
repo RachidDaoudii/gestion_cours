@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Professeurs — EduPrivé{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-header-title"><i class="bi bi-people text-primary me-2"></i>Trouver un Professeur</h1>
+</div>
+
+<!-- Filtres -->
+<div class="card mb-4" style="border-radius:1rem;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold small">Matière</label>
+                <select name="matiere" class="form-select">
+                    <option value="">Toutes les matières</option>
+                    {% for m in matieres %}
+                    <option value="{{ m.pk }}" {% if matiere_selectee == m.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ m.icone }} {{ m.nom }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold small">Niveau</label>
+                <select name="niveau" class="form-select">
+                    <option value="">Tous niveaux</option>
+                    {% for val, label in niveaux %}
+                    <option value="{{ val }}" {% if niveau_selectionne == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold small">Recherche</label>
+                <input type="text" name="q" class="form-control" placeholder="Nom, matière..." value="{{ recherche|default:'' }}">
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Résultats -->
+<div class="row g-3">
+{% for p in professeurs %}
+<div class="col-12 col-md-6 col-lg-4">
+    <div class="professor-card card h-100">
+        <div class="card-body">
+            <div class="d-flex gap-3 mb-3">
+                {% if p.utilisateur.photo %}
+                <img src="{{ p.utilisateur.photo.url }}" class="professor-avatar">
+                {% else %}
+                <div class="professor-avatar-placeholder">
+                    {{ p.utilisateur.first_name|first|upper }}{{ p.utilisateur.last_name|first|upper }}
+                </div>
+                {% endif %}
+                <div>
+                    <h6 class="fw-bold mb-1">{{ p.utilisateur.get_full_name }}</h6>
+                    <div class="stars">
+                        {% for i in "12345" %}
+                        <i class="bi bi-star{% if forloop.counter <= p.note_moyenne|floatformat:0|add:0 %}-fill{% endif %}"></i>
+                        {% endfor %}
+                        <span class="text-muted small ms-1">({{ p.nb_evaluations }})</span>
+                    </div>
+                    <div class="text-success fw-bold small">{{ p.tarif_horaire }} €/h</div>
+                </div>
+            </div>
+            <div class="mb-2">
+                {% for matiere in p.matieres.all %}
+                <span class="badge me-1 mb-1" style="background-color:{{ matiere.couleur }}">{{ matiere.icone }} {{ matiere.nom }}</span>
+                {% endfor %}
+            </div>
+            <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
+                <span><i class="bi bi-award me-1"></i>{{ p.experience_annees }} ans d'exp.</span>
+                <span><i class="bi bi-mortarboard me-1"></i>{{ p.get_niveaux_display }}</span>
+            </div>
+            {% if p.utilisateur.bio %}
+            <p class="text-muted small mb-3">{{ p.utilisateur.bio|truncatechars:100 }}</p>
+            {% endif %}
+            <div class="d-grid gap-2">
+                <a href="{% url 'detail_professeur' p.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-eye me-1"></i>Voir le profil & réserver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="col-12">
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-person-x display-4 d-block mb-3"></i>
+        <h5>Aucun professeur trouvé</h5>
+        <p>Essayez d'autres critères de recherche.</p>
+    </div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}
